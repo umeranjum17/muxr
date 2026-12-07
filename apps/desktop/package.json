@@ -22,7 +22,7 @@
         "@desklink/host": "0.5.10",
         "bonjour-service": "^1.4.4",
         "ccusage": "20.0.20",
-        "ws": "^8.18.0"
+        "ws": "^8.23.0"
     },
     "devDependencies": {
         "electron": "42.11.16",
