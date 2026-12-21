@@ -100,7 +100,7 @@
     "markdown-it": "15.0.3",
     "mermaid": "^11.12.1",
     "onnxruntime-react-native": "1.23.2",
-    "papaparse": "5.7.0",
+    "papaparse": "5.7.1",
     "pdfjs-dist": "^6.2.108",
     "preact": "^10.29.8",
     "prismjs": "^1.30.0",
