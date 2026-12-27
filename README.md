@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://trymuxr.com"><img src="docs/play/store-assets/store-icon.png" width="72" alt="" /></a><br />
+  <a href="https://trymuxr.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=repository"><img src="docs/play/store-assets/store-icon.png" width="72" alt="" /></a><br />
   muxr
 </h1>
 
@@ -24,7 +24,7 @@
   <a href="https://trymuxr.com/downloads/stable/android"><strong>Get it for Android</strong></a> ·
   <a href="https://testflight.apple.com/join/aJSbs8pN"><strong>iOS TestFlight</strong></a> ·
   <a href="#three-commands-to-your-first-agent"><strong>Quick start ↓</strong></a> ·
-  <a href="https://trymuxr.com/docs"><strong>Docs</strong></a>
+  <a href="https://trymuxr.com/docs?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=repository"><strong>Docs</strong></a>
 </p>
 
 <p align="center">
@@ -96,7 +96,7 @@ muxr is built on [Herdr](https://herdr.dev), the workspace manager for coding ag
 
 No customer logos to borrow and no quotes to invent, so here is what you can check for yourself:
 
-- **Every build can be checked before you install it.** The [download page](https://trymuxr.com/downloads) publishes each APK with its SHA-256 ([stable](https://trymuxr.com/downloads/stable/checksums) · [nightly](https://trymuxr.com/downloads/nightly/checksums)), and each [release](https://github.com/umeranjum17/muxr/releases) carries the binary's `signer.txt` and `native-provenance.json`.
+- **Every build can be checked before you install it.** The [download page](https://trymuxr.com/downloads?utm_source=github&utm_medium=readme&utm_campaign=repository) publishes each APK with its SHA-256 ([stable](https://trymuxr.com/downloads/stable/checksums) · [nightly](https://trymuxr.com/downloads/nightly/checksums)), and each [release](https://github.com/umeranjum17/muxr/releases) carries the binary's `signer.txt` and `native-provenance.json`.
 - **The suite that gates the release is in the repo.** `yarn run check` starts a real relay and host, drives live Herdr conformance, and runs the flow suite CI runs; the CI badge above is that lane's result on `main`.
 - **Releases are frequent and dated by GitHub,** not by us — the [releases page](https://github.com/umeranjum17/muxr/releases) is the full record, nightlies included.
 - **The encryption is written down.** [The relay only routes encrypted frames](docs/ARCHITECTURE.md#what-the-relay-does); pairing, approval and device revocation happen on your machines, and a revoked device loses its link.
@@ -104,7 +104,7 @@ No customer logos to borrow and no quotes to invent, so here is what you can che
 
 ## Your computers stay yours
 
-The computer side is Apache-2.0 and self-hosted: one `muxr` install on your machine, a relay that can run beside it or on your own server, and a phone app that pairs to it. Nothing about your agents, prompts or files is sent to us. [Self-hosting →](docs/SELF-HOSTING.md) · [Privacy →](https://trymuxr.com/docs/privacy) · [Report a bug →](https://github.com/umeranjum17/muxr/issues)
+The computer side is Apache-2.0 and self-hosted: one `muxr` install on your machine, a relay that can run beside it or on your own server, and a phone app that pairs to it. Nothing about your agents, prompts or files is sent to us. [Self-hosting →](docs/SELF-HOSTING.md) · [Privacy →](https://trymuxr.com/docs/privacy?utm_source=github&utm_medium=readme&utm_campaign=repository) · [Report a bug →](https://github.com/umeranjum17/muxr/issues)
 
 ## Known limits
 

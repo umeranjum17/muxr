@@ -1,6 +1,6 @@
 # muxr
 
-**When an agent needs you, answer from your phone.** [Website](https://trymuxr.com) · [GitHub](https://github.com/umeranjum17/muxr) · [Quickstart](https://trymuxr.com/docs/quickstart) · [Android APK](https://trymuxr.com/downloads/stable/android) · [iOS TestFlight](https://testflight.apple.com/join/aJSbs8pN)
+**When an agent needs you, answer from your phone.** [Website](https://trymuxr.com/?utm_source=npm&utm_medium=readme&utm_campaign=package) · [GitHub](https://github.com/umeranjum17/muxr) · [Quickstart](https://trymuxr.com/docs/quickstart?utm_source=npm&utm_medium=readme&utm_campaign=package) · [Android APK](https://trymuxr.com/downloads/stable/android) · [iOS TestFlight](https://testflight.apple.com/join/aJSbs8pN)
 
 The `@trymuxr/cli` package installs the complete self-hosted CLI, relay, host bridge, and web client.
 
@@ -19,7 +19,7 @@ The [convenience installer](https://raw.githubusercontent.com/umeranjum17/muxr/m
 
 First run:
 
-1. Install muxr on Android from the [stable APK](https://trymuxr.com/downloads/stable/android), verified against the [stable checksum](https://trymuxr.com/downloads/stable/checksums): save it beside the APK as `SHA256SUMS` and run `sha256sum --ignore-missing -c SHA256SUMS`. The [nightly channel](https://trymuxr.com/downloads/nightly) publishes its own APK and checksum; verify against the channel you downloaded from. [Google Play testing](https://play.google.com/apps/testing/com.trymuxr.app) availability depends on Google review and testing access; on iOS, [TestFlight](https://testflight.apple.com/join/aJSbs8pN) build availability depends on Apple review and tester capacity.
+1. Install muxr on Android from the [stable APK](https://trymuxr.com/downloads/stable/android), verified against the [stable checksum](https://trymuxr.com/downloads/stable/checksums): save it beside the APK as `SHA256SUMS` and run `sha256sum --ignore-missing -c SHA256SUMS`. The [nightly channel](https://trymuxr.com/downloads/nightly?utm_source=npm&utm_medium=readme&utm_campaign=package) publishes its own APK and checksum; verify against the channel you downloaded from. [Google Play testing](https://play.google.com/apps/testing/com.trymuxr.app) availability depends on Google review and testing access; on iOS, [TestFlight](https://testflight.apple.com/join/aJSbs8pN) build availability depends on Apple review and tester capacity.
 2. Run `muxr` in a terminal. It checks the computer and guides you through the [connection route picker](https://github.com/umeranjum17/muxr/blob/main/docs/SELF-HOSTING.md#reaching-the-relay-from-your-phone); see the [CLI startup guidance](https://github.com/umeranjum17/muxr#install) for first-time and later launches.
 3. Check the short plan under the route, press Enter to apply it, then scan the one-use QR from the phone app.
 

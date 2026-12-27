@@ -32,7 +32,7 @@ computer side must be the same version:
 npm install -g --ignore-scripts @trymuxr/cli@nightly
 ```
 
-then install the [nightly Android APK](https://trymuxr.com/downloads/nightly).
+then install the [nightly Android APK](https://trymuxr.com/downloads/nightly?utm_source=github&utm_medium=docs&utm_campaign=repository).
 On the computer, `@latest` and `@nightly` are the same install slot, so switching
 tags replaces the host you already run instead of adding a second one. A nightly
 Android app installs alongside a stable one, so one phone can carry both.
@@ -52,7 +52,7 @@ yarn desktop:build:linux
 A computer without FUSE 2 can only run it as
 `./apps/desktop/release/muxr-*.AppImage --appimage-extract-and-run`, and that flag
 has to be passed on every launch — so start-at-login needs FUSE 2. The
-[download page](https://trymuxr.com/desktop) names the package to install.
+[download page](https://trymuxr.com/desktop?utm_source=github&utm_medium=docs&utm_campaign=repository) names the package to install.
 
 The signed Mac build is still to come. From the phone app, **Add your computer**
 sends a link and a QR to the desktop download.
@@ -68,7 +68,7 @@ Store testing access depends on review and tester availability. The direct APK d
 
 ### Verifying a download
 
-Each channel's [download page](https://trymuxr.com/downloads) publishes the APK
+Each channel's [download page](https://trymuxr.com/downloads?utm_source=github&utm_medium=docs&utm_campaign=repository) publishes the APK
 next to a checksum file for that exact build. Save the APK and the checksum file
 beside it as `SHA256SUMS`, then run:
 
@@ -100,4 +100,4 @@ to your Home Screen.
 tunnel, a tailnet, or your own relay — and applies the one you pick when you press
 Enter. Nothing changes before that.
 
-[Routes and self-hosting →](SELF-HOSTING.md) · [Step-by-step quickstart →](https://trymuxr.com/docs/quickstart)
+[Routes and self-hosting →](SELF-HOSTING.md) · [Step-by-step quickstart →](https://trymuxr.com/docs/quickstart?utm_source=github&utm_medium=docs&utm_campaign=repository)

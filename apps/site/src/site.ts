@@ -7,12 +7,12 @@ import {
     writeDoc,
     writeDocsIndex,
     writeLanding,
-    writeLandingScript,
     writeMedia,
     writeNotFound,
     writeOpenSource,
     writePair,
     writeScreenshot,
+    writeScript,
     writeStorePage,
 } from './website.js';
 
@@ -74,7 +74,8 @@ async function route(req: IncomingMessage, res: ServerResponse, downloads: Retur
     }
     if (path === '/') writeLanding(res);
     else if ((path === '/favicon.ico' || path === '/apple-touch-icon.png') && writeScreenshot(res, path.slice(1), 'docs/icons')) return;
-    else if (path === '/landing.js' && writeLandingScript(res)) return;
+    else if (path === '/landing.js' && writeScript(res, 'landing.js')) return;
+    else if (path === '/analytics.js' && writeScript(res, 'analytics.js')) return;
     else if (path === '/opensource') writeOpenSource(res);
     else if ((path === '/privacy' || path === '/support') && writeStorePage(res, path.slice(1))) return;
     else if (path === '/docs') writeDocsIndex(res);
