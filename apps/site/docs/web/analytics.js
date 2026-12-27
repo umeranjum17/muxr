@@ -22,12 +22,14 @@
     tracker.dataset.beforeSend = 'muxrBeforeSend';
     document.head.append(tracker);
 
+    // The names are the muxr web event plan's; its goals match these strings only.
     const button = (link) => {
-        if (link.host === 'github.com' && /^\/umeranjum17\/muxr(\/|$)/.test(link.pathname)) return 'github';
-        if (link.host === 'testflight.apple.com' || link.host === 'play.google.com') return 'download';
+        if (link.host === 'github.com' && /^\/umeranjum17\/muxr(\/|$)/.test(link.pathname)) return 'github_clicked';
+        if (link.host === 'testflight.apple.com') return 'ios_testflight';
         if (link.host !== location.host) return undefined;
-        if (link.hash === '#install') return 'install';
-        return /^\/downloads\/[a-z]+\/(android|linux)$/.test(link.pathname) ? 'download' : undefined;
+        if (link.hash === '#install') return 'install_clicked';
+        if (link.pathname === '/downloads') return 'downloads_opened';
+        return /^\/downloads\/[a-z]+\/android$/.test(link.pathname) ? 'android_apk' : undefined;
     };
     // The click is only observed: the link works the same if the server is down.
     const count = (event) => {

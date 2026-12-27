@@ -126,8 +126,10 @@ try {
     show();
 
     say('\n# 2. The install, download and GitHub buttons');
-    for (const [selector, name] of [['.hero a[href="#install"]', 'install'], ['.hero a[href^="https://github.com"]', 'github'],
-        ['#install a[href="/downloads/stable/android"]', 'download'], ['#install a[href^="https://testflight"]', 'download']]) {
+    // The /downloads link is last: it is the one click here that leaves the landing page.
+    for (const [selector, name] of [['.hero a[href="#install"]', 'install_clicked'], ['.hero a[href^="https://github.com"]', 'github_clicked'],
+        ['#install a[href="/downloads/stable/android"]', 'android_apk'], ['#install a[href^="https://testflight"]', 'ios_testflight'],
+        ['#install a[href="/downloads"]', 'downloads_opened']]) {
         await click(selector);
         check(events.some((event) => event.payload.name === name), `counted as "${name}"`);
         show();

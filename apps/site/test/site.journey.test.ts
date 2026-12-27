@@ -1,4 +1,5 @@
 import { createServer, type Server } from 'node:http';
+import { runInNewContext } from 'node:vm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSiteServer } from '../src/site.js';
 
@@ -66,6 +67,34 @@ describe('published site journey', () => {
             expect(csp, path).toContain(counted ? `connect-src 'self' ${counting};` : "connect-src 'self';");
             expect(csp.split(counting).length - 1, path).toBe(counted ? 2 : 0);
         }
+
+        // The served counting script, run as trymuxr.com over the landing page's
+        // own links, sends the event plan's names. Nothing here loads the real
+        // counting server: the tag it appends goes nowhere.
+        const sent: string[] = [];
+        let click!: (event: unknown) => void;
+        runInNewContext(await (await get('/analytics.js')).text(), {
+            URL, URLSearchParams,
+            location: new URL('https://trymuxr.com/'),
+            document: { currentScript: { dataset: {} }, createElement: () => ({ dataset: {} }), head: { append: () => {} } },
+            window: { umami: { track: (name: string) => sent.push(name) } },
+            addEventListener: (type: string, listener: typeof click) => { if (type === 'click') click = listener; },
+        });
+        const named = new Map<string, string | undefined>();
+        for (const [, href] of html.matchAll(/<a\b[^>]*?href="([^"]*)"/g)) {
+            const before = sent.length;
+            click({ target: { closest: () => new URL(href!, 'https://trymuxr.com/') } });
+            named.set(href!, sent[before]);
+        }
+        expect(Object.fromEntries(named)).toMatchObject({
+            '#install': 'install_clicked',
+            '/#install': 'install_clicked',
+            'https://github.com/umeranjum17/muxr': 'github_clicked',
+            '/downloads/stable/android': 'android_apk',
+            'https://testflight.apple.com/join/aJSbs8pN': 'ios_testflight',
+            '/downloads': 'downloads_opened',
+        });
+        expect(new Set(sent)).toEqual(new Set(['install_clicked', 'github_clicked', 'android_apk', 'ios_testflight', 'downloads_opened']));
 
         // Unknown routes: a page for people, JSON for probes.
         const pageMiss = await get('/does-not-exist', { headers: { accept: 'text/html' } });
