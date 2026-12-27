@@ -122,6 +122,13 @@ journeys:
   pane-account-host:
     command: node .agents/skills/done-done-verify-pockit/features/paneAccountHostLab.mjs "$DONE_DONE_EVIDENCE_ROOT" > "$DONE_DONE_EVIDENCE_ROOT/journey.out" 2>&1
     timeout: 10m
+  # What trymuxr.com sends to its counting server, captured in a real Chromium from the built
+  # site: UTM kept, secrets and fragments dropped, no tracker on /pair or lab hostnames, the site
+  # unchanged with the server refused or hung. Nothing is sent to the server. Needs chromium,
+  # `yarn install` and the network (the served script). See features/site-counting.md.
+  site-counting:
+    command: yarn workspace @trymuxr/site build > "$DONE_DONE_EVIDENCE_ROOT/build.log" && yarn workspace @trymuxr/site test >> "$DONE_DONE_EVIDENCE_ROOT/build.log" && node .agents/skills/done-done-verify-pockit/features/siteCountingLab.mjs "$DONE_DONE_EVIDENCE_ROOT" > "$DONE_DONE_EVIDENCE_ROOT/journey.out" 2>&1
+    timeout: 5m
   # The first wait a new user sits through: a cold npm install of the published
   # CLI against the candidate, then the installed candidate running setup's
   # inspection and publishing its relay on the LAN. Private prefixes, caches and

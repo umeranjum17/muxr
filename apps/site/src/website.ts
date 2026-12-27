@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const SITE_ROOT = fileURLToPath(new URL('../', import.meta.url));
 import type { ServerResponse } from 'node:http';
+import { ANALYTICS_TAG, contentSecurityPolicy } from './analytics.js';
 /** The published docs, in reading order. One table drives the index cards, the
  *  in-page nav, the page titles and the routing allowlist. */
 const DOCS: { slug: string; title: string; blurb: string }[] = [
@@ -384,9 +385,9 @@ const FOOTER = `<div class="foot">
 const FONT_PRELOAD = ['ibm-plex-sans-regular', 'bricolage-grotesque-bold']
     .map((name) => `<link rel="preload" href="/marketing/${name}.woff2" as="font" type="font/woff2" crossorigin>`).join('');
 
-function shell(title: string, body: string): string {
+function shell(title: string, body: string, counted: boolean): string {
     const description = 'Your coding agents, on your phone. See which are working, need you or are done, and answer in the same session. Self-hosted and open source.';
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)"><meta name="description" content="${description}"><meta property="og:title" content="muxr — every agent, in your pocket"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:site_name" content="muxr"><meta property="og:url" content="https://trymuxr.com/"><meta property="og:image" content="https://trymuxr.com/film/gate-16x9.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image"><title>${escapeHtml(title)} · muxr</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" sizes="any"><link rel="icon" type="image/png" href="/icons/favicon-16.png" sizes="16x16"><link rel="icon" type="image/png" href="/icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">${FONT_PRELOAD}<style>${SHELL_CSS}</style></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><div class="bar wrap"><a class="brand" href="/">${BRAND_WORDMARK}</a><nav><a href="/#films">Films</a><a href="/#open-source">Open source</a><a href="/docs">Docs</a><a class="nav-cta" href="/#install">Install</a></nav></div></header><main id="main" class="wrap">${body}</main><footer class="foot-wrap"><div class="foot-fence wrap">${FENCE}${drawing('herd', '', 280, 84, 'drawing foot-herd')}</div><div class="foot-inner wrap">${FOOTER}</div></footer></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)"><meta name="description" content="${description}"><meta property="og:title" content="muxr — every agent, in your pocket"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:site_name" content="muxr"><meta property="og:url" content="https://trymuxr.com/"><meta property="og:image" content="https://trymuxr.com/film/gate-16x9.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image"><title>${escapeHtml(title)} · muxr</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" sizes="any"><link rel="icon" type="image/png" href="/icons/favicon-16.png" sizes="16x16"><link rel="icon" type="image/png" href="/icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">${FONT_PRELOAD}<style>${SHELL_CSS}</style>${counted ? ANALYTICS_TAG : ''}</head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><div class="bar wrap"><a class="brand" href="/">${BRAND_WORDMARK}</a><nav><a href="/#films">Films</a><a href="/#open-source">Open source</a><a href="/docs">Docs</a><a class="nav-cta" href="/#install">Install</a></nav></div></header><main id="main" class="wrap">${body}</main><footer class="foot-wrap"><div class="foot-fence wrap">${FENCE}${drawing('herd', '', 280, 84, 'drawing foot-herd')}</div><div class="foot-inner wrap">${FOOTER}</div></footer></body></html>`;
 }
 
 /** The mono label that opens a page: index and name. */
@@ -402,10 +403,11 @@ export function term(head: string, lines: string[]): string {
     return `<div class="term"><div class="term-head"><span>${escapeHtml(head)}</span><span>Select command</span></div><pre tabindex="0"><code>${body}</code></pre></div>`;
 }
 
-export function writeHtml(res: ServerResponse, status: number, title: string, body: string, extraHeaders: Record<string, string> = {}): void {
+/** Found pages are counted. An error page is not: its address is whatever was typed. */
+export function writeHtml(res: ServerResponse, status: number, title: string, body: string, counted = status === 200): void {
     res.writeHead(status, {
         'cache-control': 'no-store',
-        'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+        'content-security-policy': contentSecurityPolicy(counted),
         'content-type': 'text/html; charset=utf-8',
         'cross-origin-opener-policy': 'same-origin',
         'cross-origin-resource-policy': 'same-origin',
@@ -414,9 +416,8 @@ export function writeHtml(res: ServerResponse, status: number, title: string, bo
         'strict-transport-security': 'max-age=31536000; includeSubDomains',
         'x-content-type-options': 'nosniff',
         'x-frame-options': 'DENY',
-        ...extraHeaders,
     });
-    res.end(shell(title, body));
+    res.end(shell(title, body, counted));
 }
 
 export const INSTALL = ['npm install -g --ignore-scripts @trymuxr/cli@latest', 'muxr'];
@@ -621,7 +622,7 @@ ${pocket()}
 
 <section class="band" id="open-source">
 <div class="section-head"><div><p class="eyebrow">Open source and self-hosted</p><h2>Yours to run.</h2><p class="lede">Your agents, code and keys stay on your computer. muxr is how your phone reaches them.</p></div>${drawing('farm', 'A farmhouse with its window lit and the herd grazing behind its own fence', 620, 330)}</div>
-<div class="trust-statements" id="trust"><div class="trust-statement"><strong>Self-hosted</strong><span>Runs on your computer or a server you control. Nothing to sign up for.</span></div><div class="trust-statement"><strong>Open source</strong><span>Apache-2.0 app, CLI and host. <a href="${REPO}">Read the code</a>.</span></div><div class="trust-statement"><strong>No muxr servers</strong><span>We operate no backend. Your phone connects to machines you run.</span></div><div class="trust-statement"><strong>End-to-end encrypted</strong><span>Prompts, output, keystrokes, files and pairing secrets are encrypted between your phone and your computer.</span></div><div class="trust-statement"><strong>Any way in</strong><span>Pair over the same Wi-Fi, a mesh VPN, or SSH alone, even when port 22 is the only way in.</span></div><div class="trust-statement"><strong>Or just a browser</strong><span>Pair any browser for eight hours, view only or with control, or your own for 30 days. It installs as an app and gets notifications.</span></div></div>
+<div class="trust-statements" id="trust"><div class="trust-statement"><strong>Self-hosted</strong><span>Runs on your computer or a server you control. Nothing to sign up for.</span></div><div class="trust-statement"><strong>Open source</strong><span>Apache-2.0 app, CLI and host. <a href="${REPO}">Read the code</a>.</span></div><div class="trust-statement"><strong>No muxr relay</strong><span>We operate no relay or account service. Your phone connects to machines you run.</span></div><div class="trust-statement"><strong>End-to-end encrypted</strong><span>Prompts, output, keystrokes, files and pairing secrets are encrypted between your phone and your computer.</span></div><div class="trust-statement"><strong>Any way in</strong><span>Pair over the same Wi-Fi, a mesh VPN, or SSH alone, even when port 22 is the only way in.</span></div><div class="trust-statement"><strong>Or just a browser</strong><span>Pair any browser for eight hours, view only or with control, or your own for 30 days. It installs as an app and gets notifications.</span></div></div>
 <div class="plugins" id="plugins"><div><p class="eyebrow">Herdr plugins</p><h3>Your plugins, in your pocket.</h3><p class="muted" style="margin-top:.6rem">muxr runs Herdr plugins from Applications. Their code runs on your computer.</p><div class="plugin-links"><a class="textlink" href="https://herdr.dev/plugins/">Browse Herdr plugins &#8594;</a><a class="textlink" href="/docs/plugins">How it works &#8594;</a></div></div>
 <div class="plugin-examples"><div class="plugin-example"><strong>Install</strong><span>Choose a plugin from herdr.dev/plugins and install it in Herdr.</span></div><div class="plugin-example"><strong>Open</strong><span>Enabled plugins appear under Applications in muxr.</span></div><div class="plugin-example"><strong>Run</strong><span>Launch their actions from your phone.</span></div></div></div>
 </section><script src="/landing.js" defer></script>`);
@@ -666,9 +667,9 @@ export function writeScreenshot(res: ServerResponse, name: string, screenshotsDi
     return true;
 }
 
-/** The landing page's one script. Fixed path, so there is nothing to traverse. */
-export function writeLandingScript(res: ServerResponse, webDir = join('docs', 'web')): boolean {
-    const file = join(SITE_ROOT, webDir, 'landing.js');
+/** The pages' own scripts. The router passes fixed names, so there is nothing to traverse. */
+export function writeScript(res: ServerResponse, name: 'landing.js' | 'analytics.js', webDir = join('docs', 'web')): boolean {
+    const file = join(SITE_ROOT, webDir, name);
     if (!existsSync(file)) return false;
     res.writeHead(200, {
         'cache-control': 'public, max-age=3600',
@@ -765,8 +766,8 @@ export function writeStorePage(res: ServerResponse, slug: string): boolean {
     return true;
 }
 
-export function writeMessage(res: ServerResponse, status: number, title: string, message: string, link = '/', extraHeaders: Record<string, string> = {}): void {
-    writeHtml(res, status, title, `<section class="auth"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><a class="button" href="${escapeHtml(link)}">Continue</a></section>`, extraHeaders);
+export function writeMessage(res: ServerResponse, status: number, title: string, message: string, link = '/'): void {
+    writeHtml(res, status, title, `<section class="auth"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><a class="button" href="${escapeHtml(link)}">Continue</a></section>`);
 }
 
 /** People who follow a dead link meet the lost lamb, and three ways home. */
@@ -774,7 +775,8 @@ export function writeNotFound(res: ServerResponse): void {
     writeHtml(res, 404, 'Nothing at this address', `<section class="lost">${drawing('lost', 'A lost lamb at a signpost, with a question mark over its head', 420, 330)}<p class="eyebrow">404</p><h1>This page has wandered off.</h1><p class="lede">It may have moved, or the link may be mistyped. Home, the docs and the downloads are one step away.</p><div class="cta-row"><a class="button" href="/">Home</a><a class="button secondary" href="/docs">Docs</a><a class="button secondary" href="/downloads">Downloads</a></div></section>`);
 }
 
-/** The /pair landing for a pairing link opened somewhere the app is not installed. */
+/** The /pair landing for a pairing link opened somewhere the app is not installed.
+ *  The link's fragment is a secret, so this page loads no tracker at all. */
 export function writePair(res: ServerResponse): void {
-    writeHtml(res, 200, 'Open muxr', `<section class="docs">${drawing('pair', 'The developer from the films holds his phone up to the pairing code on his laptop', 480, 300, 'drawing spot')}<p class="eyebrow">Pairing link</p><h1>Open this link on the device you are pairing.</h1><p class="lede">On a phone with the muxr app installed, this link opens the app and completes pairing. Otherwise install the app, then scan the QR code or paste the pairing string that <code>muxr</code> shows on your computer. To pair a browser, use the link <code>muxr</code> prints: it points at your own host, never at this site.</p><p><a class="button" href="/docs/quickstart">Read the quickstart</a> <a class="button secondary" href="/downloads">Get the app</a></p></section>`);
+    writeHtml(res, 200, 'Open muxr', `<section class="docs">${drawing('pair', 'The developer from the films holds his phone up to the pairing code on his laptop', 480, 300, 'drawing spot')}<p class="eyebrow">Pairing link</p><h1>Open this link on the device you are pairing.</h1><p class="lede">On a phone with the muxr app installed, this link opens the app and completes pairing. Otherwise install the app, then scan the QR code or paste the pairing string that <code>muxr</code> shows on your computer. To pair a browser, use the link <code>muxr</code> prints: it points at your own host, never at this site.</p><p><a class="button" href="/docs/quickstart">Read the quickstart</a> <a class="button secondary" href="/downloads">Get the app</a></p></section>`, false);
 }

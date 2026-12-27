@@ -242,7 +242,7 @@ const pkg = {
         ...pinnedTransitives,
     },
     repository: { type: 'git', url: 'git+https://github.com/umeranjum17/muxr.git' },
-    homepage: 'https://trymuxr.com',
+    homepage: 'https://trymuxr.com/?utm_source=npm&utm_medium=package&utm_campaign=homepage',
 };
 writeFileSync(join(out, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
 writeFileSync(join(out, 'release.json'), `${JSON.stringify(releaseMetadata, null, 2)}\n`);

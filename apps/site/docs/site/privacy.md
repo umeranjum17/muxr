@@ -26,7 +26,11 @@ Your self-hosted relay retains data according to your configuration. If you enab
 
 ## Website
 
-The website has no analytics, advertising scripts, service worker, account checkout, or client-side secrets. The hosting network may process ordinary request metadata such as IP address, timestamp, path, and user agent for delivery, abuse prevention, and operational logs.
+trymuxr.com counts visits with [Umami](https://umami.is/docs), an open-source analytics server that the muxr maintainer runs at `umami.178-104-81-27.sslip.io`, on a Hetzner server in Germany. A counted page view sends the page address, the referring page, any UTM tags (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`), the page title, and your screen size and language. A click on an install, download, or GitHub button is counted with the address it leads to. Before anything is sent, the site removes the URL fragment and every other query parameter from the page address and the referring page. The `/pair` page loads no analytics at all.
+
+From the request, Umami derives your country, region and city, browser, operating system, and device type. It does not store your IP address; it hashes the address, together with your browser's user agent and a changing salt, into an anonymous visitor identifier. The counting script sets no cookies and writes nothing to your browser's storage. If the counting server is down or blocked, the website works the same.
+
+The website has no advertising scripts, service worker, account checkout, or client-side secrets. The hosting network may process ordinary request metadata such as IP address, timestamp, path, and user agent for delivery, abuse prevention, and operational logs.
 
 ## Contact
 

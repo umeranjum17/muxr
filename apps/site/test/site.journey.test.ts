@@ -52,6 +52,21 @@ describe('published site journey', () => {
             await res.text();
         }
 
+        // Visits are counted on found pages only, and only those may talk to the
+        // counting server. /pair carries a secret in its link, so it loads nothing
+        // and keeps the closed policy; so does an error page.
+        const counting = 'https://umami.178-104-81-27.sslip.io';
+        for (const [path, counted] of [['/', true], ['/privacy', true], ['/docs/privacy', true], ['/pair', false], ['/does-not-exist', false]] as const) {
+            const res = await get(path, { headers: { accept: 'text/html' } });
+            const page = await res.text();
+            const csp = res.headers.get('content-security-policy')!;
+            expect(page.includes('<script src="/analytics.js"'), path).toBe(counted);
+            expect(page.includes(counting), path).toBe(counted);
+            expect(csp, path).toContain(counted ? `script-src 'self' ${counting};` : "script-src 'self';");
+            expect(csp, path).toContain(counted ? `connect-src 'self' ${counting};` : "connect-src 'self';");
+            expect(csp.split(counting).length - 1, path).toBe(counted ? 2 : 0);
+        }
+
         // Unknown routes: a page for people, JSON for probes.
         const pageMiss = await get('/does-not-exist', { headers: { accept: 'text/html' } });
         expect(pageMiss.status).toBe(404);
