@@ -61,7 +61,7 @@ describe('published site journey', () => {
             const page = await res.text();
             const csp = res.headers.get('content-security-policy')!;
             expect(page.includes('<script src="/analytics.js"'), path).toBe(counted);
-            expect(page.includes(counting), path).toBe(counted);
+            expect(page.match(/data-server="([^"]*)"/)?.[1], path).toBe(counted ? counting : undefined);
             expect(csp, path).toContain(counted ? `script-src 'self' ${counting};` : "script-src 'self';");
             expect(csp, path).toContain(counted ? `connect-src 'self' ${counting};` : "connect-src 'self';");
             expect(csp.split(counting).length - 1, path).toBe(counted ? 2 : 0);
